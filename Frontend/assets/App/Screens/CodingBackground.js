@@ -1,0 +1,58 @@
+import React from "react";
+import { Text, StyleSheet, ScrollView } from "react-native";
+import OptionButton from "../Components/OptionButton";
+import { Entypo ,FontAwesome5, FontAwesome6 } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
+
+export default function CodingBackground() {
+  const navigation = useNavigation(); 
+
+  const handlePress = () => {
+    navigation.navigate("ChooseLanguage");
+  };
+
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.title}>What's your coding background?</Text>
+
+      <OptionButton
+        icon={<Entypo name="cloud" size={22} color="white" />}
+        label="I have no coding experience"
+        onPress={handlePress}
+      />
+
+      <OptionButton
+        icon={<FontAwesome5 name="cloud-sun" size={24} color="white" />}
+        label="I have some basic understanding of programming concepts."
+        onPress={handlePress}
+      />
+
+      <OptionButton
+        icon={<FontAwesome6 name="cloud-sun" size={24} color="white" />}
+        label="I have written some projects"
+        onPress={handlePress}
+      />
+
+      <OptionButton
+        icon={<FontAwesome5 name="sun" size={24} color="white" />}
+        label="I am working professional"
+        onPress={handlePress}
+      />
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    paddingTop: 90,
+    paddingHorizontal: 22,
+    backgroundColor: "#000",
+    flexGrow: 1,
+  },
+  title: {
+    color: "#fff",
+    fontSize: 26,
+    fontWeight: "bold",
+    marginBottom: 28,
+  },
+});
