@@ -1,13 +1,14 @@
 {
   "expo": {
     "name": "devMinde",
-    "slug": "devMinde",
+    "slug": "devminde",
     "version": "1.0.0",
+    "scheme": "devminde",
     "orientation": "portrait",
     "icon": "./assets/icons/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/images/DevMinde-white.png", 
+      "image": "./assets/images/DevMinde-white.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },

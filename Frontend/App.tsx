@@ -26,6 +26,7 @@ import LessonDetail from "./assets/App/Screens/LessonDetail";
 import PracticeExercise from "./assets/App/Screens/PracticeExercise";
 
 import Tabs from "./assets/App/Components/Tabs";
+import { AuthProvider } from "./assets/App/context/AuthContext";
 
 const Stack = createNativeStackNavigator();
 
@@ -49,33 +50,35 @@ export default function App() {
   if (!fontLoaded) return null;
 
   return (
-    <NavigationContainer onReady={onLayoutRootView}>
-      <StatusBar style="light" backgroundColor="#1E1E1E" translucent={false} />
+    <AuthProvider>
+      <NavigationContainer onReady={onLayoutRootView}>
+        <StatusBar style="light" backgroundColor="#1E1E1E" translucent={false} />
 
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
 
-        {/* AUTH FLOW */}
-        <Stack.Screen name="Welcome" component={Welcome} />
-        <Stack.Screen name="Login" component={Login} />
-        <Stack.Screen name="SignUp" component={SignUp} />
-        <Stack.Screen name="Start" component={Start} />
-        <Stack.Screen name="HearAbout" component={HearAbout} />
-        <Stack.Screen name="WhyCoding" component={WhyCoding} />
-        <Stack.Screen name="CodingBackground" component={CodingBackground} />
-        <Stack.Screen name="ChooseLanguage" component={ChooseLanguage} />
-        <Stack.Screen name="StudyPlan" component={StudyPlan} />
-        <Stack.Screen name="Profile" component={Profile} />
-        <Stack.Screen name="LeaderBoard" component={LeaderBoard} />
-        <Stack.Screen name="Training" component={Training} />
-        <Stack.Screen name="ChatCodeScreen" component={ChatCodeScreen} />
-        <Stack.Screen name="LessonDetail" component={LessonDetail} />
-        <Stack.Screen name="PracticeExercise" component={PracticeExercise} />
+          {/* AUTH FLOW */}
+          <Stack.Screen name="Welcome" component={Welcome} />
+          <Stack.Screen name="Login" component={Login} />
+          <Stack.Screen name="SignUp" component={SignUp} />
+          <Stack.Screen name="Start" component={Start} />
+          <Stack.Screen name="HearAbout" component={HearAbout} />
+          <Stack.Screen name="WhyCoding" component={WhyCoding} />
+          <Stack.Screen name="CodingBackground" component={CodingBackground} />
+          <Stack.Screen name="ChooseLanguage" component={ChooseLanguage} />
+          <Stack.Screen name="StudyPlan" component={StudyPlan} />
+          <Stack.Screen name="Profile" component={Profile} />
+          <Stack.Screen name="LeaderBoard" component={LeaderBoard} />
+          <Stack.Screen name="Training" component={Training} />
+          <Stack.Screen name="ChatCodeScreen" component={ChatCodeScreen} />
+          <Stack.Screen name="LessonDetail" component={LessonDetail} />
+          <Stack.Screen name="PracticeExercise" component={PracticeExercise} />
 
 
-        {/* MAIN APP WITH TABS */}
-        <Stack.Screen name="Tabs" component={Tabs} />
+          {/* MAIN APP WITH TABS */}
+          <Stack.Screen name="Tabs" component={Tabs} />
 
-      </Stack.Navigator>
-    </NavigationContainer>
+        </Stack.Navigator>
+      </NavigationContainer>
+    </AuthProvider>
   );
 }
