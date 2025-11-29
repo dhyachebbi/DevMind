@@ -1,6 +1,8 @@
 import React from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import OptionButton from "../Components/OptionButton";
+import Colors from "../../Colors/Colors";
+
 import { Ionicons, Entypo, FontAwesome, MaterialIcons } from "@expo/vector-icons";
 
 export default function WhyCoding({ navigation }) {
@@ -55,7 +57,7 @@ const styles = StyleSheet.create({
   container: {
     paddingTop: 90,
     paddingHorizontal: 22,
-    backgroundColor: "#000",
+    backgroundColor: Colors.PRIMARY,
     flexGrow: 1,
   },
   title: {

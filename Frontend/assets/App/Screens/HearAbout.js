@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import OptionButton from "../Components/OptionButton";
+import Colors from "../../Colors/Colors";
 import { Ionicons, FontAwesome6 , AntDesign ,MaterialIcons, Entypo } from "@expo/vector-icons";
 
 export default function HearAbout({ navigation }) {
@@ -10,7 +11,7 @@ export default function HearAbout({ navigation }) {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>How did you hear about DevMinde?</Text>
+      <Text style={styles.title}>How did you hear about DevMind?</Text>
 
       <OptionButton
         icon={<AntDesign name="tik-tok" size={24} color="white" />}
@@ -67,7 +68,7 @@ const styles = StyleSheet.create({
   container: {
     paddingTop: 90,
     paddingHorizontal: 22,
-    backgroundColor: "#000",
+    backgroundColor: Colors.PRIMARY,
     flexGrow: 1,
   },
   title: {

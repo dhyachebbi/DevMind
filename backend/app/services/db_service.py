@@ -9,7 +9,8 @@ class DBService:
     def init_app(self, app):
         uri = app.config.get('MONGO_URI')
         self.client = MongoClient(uri)
-        self.db = self.client.get_default_database()
+        self.db = self.client['devmind']  # اسم القاعدة مباشرة
+
         print(f"Connected to MongoDB: {self.db.name}")
 
     def get_collection(self, collection_name):

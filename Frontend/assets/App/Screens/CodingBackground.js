@@ -3,6 +3,8 @@ import { Text, StyleSheet, ScrollView } from "react-native";
 import OptionButton from "../Components/OptionButton";
 import { Entypo ,FontAwesome5, FontAwesome6 } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
+import Colors from "../../Colors/Colors";
+
 
 export default function CodingBackground() {
   const navigation = useNavigation(); 
@@ -46,7 +48,7 @@ const styles = StyleSheet.create({
   container: {
     paddingTop: 90,
     paddingHorizontal: 22,
-    backgroundColor: "#000",
+    backgroundColor: Colors.PRIMARY,
     flexGrow: 1,
   },
   title: {
