@@ -9,10 +9,11 @@ import {
     Image,
     KeyboardAvoidingView,
     Platform,
-    SafeAreaView,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import Colors from "../../Colors/Colors";
+import { sendSingleMessage, executeCode } from "../services/api";
 
 export default function ChatCodeScreen({ navigation }) {
     const [activeTab, setActiveTab] = useState("chat"); // 'chat' or 'code'
@@ -23,26 +24,53 @@ export default function ChatCodeScreen({ navigation }) {
     const [code, setCode] = useState("// Write your code here\nconsole.log('Hello World');");
     const [output, setOutput] = useState("");
 
-    const handleSend = () => {
+    const [loading, setLoading] = useState(false);
+
+    const handleSend = async () => {
         if (chatMessage.trim()) {
-            const newUserMsg = { id: Date.now(), sender: "user", text: chatMessage };
-            setChatHistory([...chatHistory, newUserMsg]);
+            const userMsgText = chatMessage;
             setChatMessage("");
 
-            // Mock bot response
-            setTimeout(() => {
+            // Add user message immediately
+            const newUserMsg = { id: Date.now(), sender: "user", text: userMsgText };
+            setChatHistory((prev) => [...prev, newUserMsg]);
+            setLoading(true);
+
+            try {
+                // Call API
+                const response = await sendSingleMessage(userMsgText);
+
+                // Add bot response
                 const newBotMsg = {
                     id: Date.now() + 1,
                     sender: "bot",
-                    text: "That's an interesting question! Try running the code below to see how it works.",
+                    text: response.ai_response.content,
                 };
                 setChatHistory((prev) => [...prev, newBotMsg]);
-            }, 1000);
+            } catch (error) {
+                console.error("Chat error:", error);
+                const errorMsg = {
+                    id: Date.now() + 1,
+                    sender: "bot",
+                    text: "Sorry, I encountered an error. Please try again.",
+                };
+                setChatHistory((prev) => [...prev, errorMsg]);
+            } finally {
+                setLoading(false);
+            }
         }
     };
 
-    const handleRunCode = () => {
-        setOutput("Running...\n> Hello World\n> Process finished with exit code 0");
+    const handleRunCode = async () => {
+        setOutput("Running...");
+        try {
+            // Default to javascript for the frontend editor
+            const response = await executeCode(code, "javascript");
+            setOutput(response.output);
+        } catch (error) {
+            console.error("Code execution error:", error);
+            setOutput("Error: " + (error.message || "Failed to execute code"));
+        }
     };
 
     return (
@@ -85,7 +113,7 @@ export default function ChatCodeScreen({ navigation }) {
                             <ScrollView
                                 style={styles.chatContainer}
                                 contentContainerStyle={{ paddingBottom: 10 }}
-                                showsVerticalScrollIndicator={false}
+                                showsVerticalScrollIndicator={true}
                             >
                                 {chatHistory.map((msg) => (
                                     <View

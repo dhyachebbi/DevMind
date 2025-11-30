@@ -1,131 +1,108 @@
-import React, { useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
+import React, { useState, useEffect } from "react";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import LessonItem from "../Components/LessonItem";
-
-// Lesson content data
-const lessonsData = {
-  "Basic data types": {
-    title: "Basic data types",
-    content: {
-      sections: [
-        {
-          title: "Strings",
-          text: "Whenever you want to use textual information in your program, you'll have to work with strings. In Python, the string type is called str. Strings are extremely common and useful. As discussed, string literals may be delimited using either single or double quotes.",
-          examplesTitle: "• Examples of strings in double quotes:",
-          examples: [
-            'print("")           # an empty string',
-            'print("string")     # one word',
-            'print("Hello, world!")  # a sentence',
-          ],
-          examplesTitle2: "• Examples of strings in single quotes:",
-          examples2: [
-            "print('a')          # a single character",
-            "print('1234')       # a sequence of digits",
-            "print('Bonjour, le monde!')  # a sentence",
-          ],
-          additionalText: "In a real program, a string can represent an email of a person or an organization.",
-          finalText: "As you can see, strings are very easy to use!",
-        },
-        {
-          title: "Numerical types",
-          text: "Numbers are essential for any programmer. You can hardly write any program without numbers. Let's take a look at some basic numerical operations in Python.",
-        },
-      ],
-    },
-  },
-  "Writing first program": {
-    title: "Writing first program",
-    content: {
-      sections: [
-        {
-          title: "Introduction",
-          text: "Welcome to your first Python program! In this lesson, you'll learn how to write and run your very first program.",
-          examplesTitle: "• Your first program:",
-          examples: [
-            'print("Hello, World!")',
-          ],
-          additionalText: "This simple program prints 'Hello, World!' to the console. It's a tradition in programming to start with this program.",
-        },
-      ],
-    },
-  },
-};
+import { getCourse } from "../services/api";
 
 export default function StudyPlan({ navigation }) {
-  const [open1, setOpen1] = useState(true);
-  const [open2, setOpen2] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [course, setCourse] = useState(null);
+  const [openModules, setOpenModules] = useState({});
 
-  const handleLessonPress = (lessonTitle) => {
-    const lessonData = lessonsData[lessonTitle];
-    if (lessonData) {
-      navigation.navigate("LessonDetail", lessonData);
+  useEffect(() => {
+    fetchCourse();
+  }, []);
+
+  const fetchCourse = async () => {
+    try {
+      const courseData = await getCourse();
+      setCourse(courseData);
+
+      // Open first module by default
+      if (courseData.modules && courseData.modules.length > 0) {
+        setOpenModules({ 0: true });
+      }
+    } catch (error) {
+      console.error("Error fetching course:", error);
+    } finally {
+      setLoading(false);
     }
   };
+
+  const toggleModule = (index) => {
+    setOpenModules(prev => ({
+      ...prev,
+      [index]: !prev[index]
+    }));
+  };
+
+  const handleLessonPress = (lesson, moduleTitle) => {
+    navigation.navigate("LessonDetail", {
+      title: lesson.title,
+      content: {
+        sections: [
+          {
+            title: lesson.title,
+            text: lesson.content || lesson.description
+          }
+        ]
+      },
+      quiz: lesson.quiz,
+      exercises: lesson.exercises,
+      lesson: lesson, // Pass the entire lesson object
+      moduleTitle: moduleTitle, // Pass module title for context
+      language: course?.modules?.[0]?.lessons?.[0]?.content?.match(/```(\w+)/)?.[1] || "Python" // Extract language from code blocks
+    });
+  };
+
+  if (loading) {
+    return (
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator size="large" color="#6366F1" />
+        <Text style={{ color: '#fff', marginTop: 20 }}>Loading your course...</Text>
+      </View>
+    );
+  }
+
+  if (!course || !course.modules) {
+    return (
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+        <Text style={{ color: '#fff', fontSize: 18 }}>No course found.</Text>
+        <Text style={{ color: '#aaa', marginTop: 10 }}>Complete onboarding to generate your course.</Text>
+      </View>
+    );
+  }
 
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.title}>Study plan</Text>
-      <Text style={styles.subtitle}>for: Python Fundamentals with Practical Projects</Text>
+      <Text style={styles.subtitle}>for: {course.course_title || 'Your Personalized Course'}</Text>
 
-      {/* CARD 1 */}
-      <View style={styles.card}>
-        <TouchableOpacity style={styles.cardHeader} onPress={() => setOpen1(!open1)}>
-          <Text style={styles.cardTitle}>Getting started with Python programming</Text>
+      {course.modules.map((module, index) => (
+        <View key={index} style={styles.card}>
+          <TouchableOpacity style={styles.cardHeader} onPress={() => toggleModule(index)}>
+            <Text style={styles.cardTitle}>{module.title}</Text>
 
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Ionicons name={open1 ? "chevron-up" : "chevron-down"} size={20} color="#ccc" />
-            <Text style={styles.cardTime}>45 min</Text>
-          </View>
-        </TouchableOpacity>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <Ionicons name={openModules[index] ? "chevron-up" : "chevron-down"} size={20} color="#ccc" />
+              <Text style={styles.cardTime}>{module.duration_minutes || 45} min</Text>
+            </View>
+          </TouchableOpacity>
 
-        {open1 && (
-          <View style={styles.cardBody}>
-            <LessonItem
-              title="Writing first program"
-              percent={16}
-              onPress={() => handleLessonPress("Writing first program")}
-            />
-            <LessonItem
-              title="Multi-line programs"
-              onPress={() => handleLessonPress("Multi-line programs")}
-            />
-            <LessonItem
-              title="Program execution"
-              onPress={() => handleLessonPress("Program execution")}
-            />
-          </View>
-        )}
-      </View>
-
-      {/* CARD 2 */}
-      <View style={styles.card}>
-        <TouchableOpacity style={styles.cardHeader} onPress={() => setOpen2(!open2)}>
-          <Text style={styles.cardTitle}>Working with data types and variables</Text>
-
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Ionicons name={open2 ? "chevron-up" : "chevron-down"} size={20} color="#ccc" />
-            <Text style={styles.cardTime}>1 hour</Text>
-          </View>
-        </TouchableOpacity>
-
-        {open2 && (
-          <View style={styles.cardBody}>
-            <LessonItem
-              title="Basic data types"
-              onPress={() => handleLessonPress("Basic data types")}
-            />
-            <LessonItem
-              title="Variables"
-              onPress={() => handleLessonPress("Variables")}
-            />
-            <LessonItem
-              title="Quotes and multi-line strings"
-              onPress={() => handleLessonPress("Quotes and multi-line strings")}
-            />
-          </View>
-        )}
-      </View>
+          {openModules[index] && (
+            <View style={styles.cardBody}>
+              {module.lessons && module.lessons.map((lesson, lessonIndex) => (
+                <LessonItem
+                  key={lessonIndex}
+                  title={lesson.title}
+                  percent={lessonIndex === 0 ? 16 : 0}
+                  onPress={() => handleLessonPress(lesson, module.title)}
+                />
+              ))}
+            </View>
+          )}
+        </View>
+      ))}
     </ScrollView>
   );
 }

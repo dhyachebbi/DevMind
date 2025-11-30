@@ -1,16 +1,16 @@
 import React from "react";
 import { Text, StyleSheet, ScrollView } from "react-native";
 import OptionButton from "../Components/OptionButton";
-import { Entypo ,FontAwesome5, FontAwesome6 } from "@expo/vector-icons";
+import { Entypo, FontAwesome5, FontAwesome6 } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import Colors from "../../Colors/Colors";
 
 
-export default function CodingBackground() {
-  const navigation = useNavigation(); 
+export default function CodingBackground({ route, navigation }) {
+  const { why_coding } = route.params || {};
 
-  const handlePress = () => {
-    navigation.navigate("ChooseLanguage");
+  const handlePress = (experience) => {
+    navigation.navigate("ChooseLanguage", { why_coding, experience });
   };
 
   return (
@@ -20,25 +20,25 @@ export default function CodingBackground() {
       <OptionButton
         icon={<Entypo name="cloud" size={22} color="white" />}
         label="I have no coding experience"
-        onPress={handlePress}
+        onPress={() => handlePress('none')}
       />
 
       <OptionButton
         icon={<FontAwesome5 name="cloud-sun" size={24} color="white" />}
         label="I have some basic understanding of programming concepts."
-        onPress={handlePress}
+        onPress={() => handlePress('basic')}
       />
 
       <OptionButton
         icon={<FontAwesome6 name="cloud-sun" size={24} color="white" />}
         label="I have written some projects"
-        onPress={handlePress}
+        onPress={() => handlePress('projects')}
       />
 
       <OptionButton
         icon={<FontAwesome5 name="sun" size={24} color="white" />}
         label="I am working professional"
-        onPress={handlePress}
+        onPress={() => handlePress('professional')}
       />
     </ScrollView>
   );

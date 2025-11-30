@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
     View,
     Text,
@@ -6,9 +6,11 @@ import {
     ScrollView,
     TouchableOpacity,
     SafeAreaView,
+    ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Colors from "../../Colors/Colors";
+import { generateLessonContent } from "../services/api";
 
 // Helper component for syntax highlighting
 const SyntaxHighlightedCode = ({ code }) => {
@@ -19,7 +21,7 @@ const SyntaxHighlightedCode = ({ code }) => {
         // Simple highlighting patterns
         const patterns = [
             { regex: /(print|def|class|if|else|elif|for|while|return|import|from|as|in|and|or|not|True|False|None)\b/, style: styles.keyword },
-            { regex: /(["'])(?:(?=(\\?))\2.)*?\1/, style: styles.string },
+            { regex: /([\"'])(?:(?=(\\?))\2.)*?\1/, style: styles.string },
             { regex: /#.*/, style: styles.comment },
             { regex: /\b\d+\b/, style: styles.number },
         ];
@@ -42,7 +44,7 @@ const SyntaxHighlightedCode = ({ code }) => {
             }
 
             if (!matched) {
-                const nextMatch = remaining.search(/print|def|class|if|else|elif|for|while|return|import|from|as|in|and|or|not|True|False|None|["']|#|\d/);
+                const nextMatch = remaining.search(/print|def|class|if|else|elif|for|while|return|import|from|as|in|and|or|not|True|False|None|[\"']|#|\d/);
                 const text = nextMatch === -1 ? remaining : remaining.slice(0, nextMatch);
                 if (text) {
                     parts.push(
@@ -62,16 +64,81 @@ const SyntaxHighlightedCode = ({ code }) => {
 };
 
 export default function LessonDetail({ route, navigation }) {
-    const { title, content } = route.params;
+    const { title, content, exercises, lesson } = route.params;
+
+    const [lessonData, setLessonData] = useState(lesson);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        // Check if lesson has content, if not, generate it
+        if (lesson && !lesson.content) {
+            generateContent();
+        }
+    }, []);
+
+    const generateContent = async () => {
+        try {
+            setLoading(true);
+            setError(null);
+
+            const response = await generateLessonContent(
+                lesson.lesson_id,
+                lesson.title,
+                route.params.moduleTitle || "Module",
+                route.params.language || "Python"
+            );
+
+            // Update with generated data
+            setLessonData(response.lesson_data);
+        } catch (err) {
+            console.error("Error generating lesson:", err);
+            setError("Failed to generate lesson content. Please try again.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    if (loading) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <View style={styles.loadingContainer}>
+                    <ActivityIndicator size="large" color="#5B5FED" />
+                    <Text style={styles.loadingText}>Generating lesson content...</Text>
+                    <Text style={styles.loadingSubtext}>This may take 10-15 seconds</Text>
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    if (error) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <View style={styles.errorContainer}>
+                    <Ionicons name="alert-circle" size={64} color="#FF6B6B" />
+                    <Text style={styles.errorText}>{error}</Text>
+                    <TouchableOpacity style={styles.retryButton} onPress={generateContent}>
+                        <Text style={styles.retryButtonText}>Retry</Text>
+                    </TouchableOpacity>
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    // Use generated lessonData if available, otherwise fallback to original props
+    const displayTitle = lessonData?.title || title;
+    const displayContent = lessonData?.content || content;
+    const displayExercises = lessonData?.exercises || exercises;
 
     return (
         <SafeAreaView style={styles.container}>
+
             {/* Header */}
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
                     <Ionicons name="arrow-back" size={24} color="white" />
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>{title}</Text>
+                <Text style={styles.headerTitle}>{displayTitle}</Text>
                 <TouchableOpacity style={styles.menuButton}>
                     <Ionicons name="ellipsis-vertical" size={24} color="white" />
                 </TouchableOpacity>
@@ -79,52 +146,43 @@ export default function LessonDetail({ route, navigation }) {
 
             {/* Content */}
             <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-                {content.sections.map((section, index) => (
-                    <View key={index} style={styles.section}>
-                        <Text style={styles.sectionTitle}>{section.title}</Text>
-                        <Text style={styles.sectionText}>{section.text}</Text>
-
-                        {/* Code Examples */}
-                        {section.examples && section.examples.length > 0 && (
-                            <View style={styles.examplesContainer}>
-                                <Text style={styles.examplesTitle}>{section.examplesTitle}</Text>
-                                <View style={styles.codeBlock}>
-                                    {section.examples.map((example, idx) => (
-                                        <View key={idx} style={styles.codeLine}>
-                                            <Text style={styles.lineNumber}>{idx + 1}</Text>
-                                            <SyntaxHighlightedCode code={example} />
-                                        </View>
-                                    ))}
-                                </View>
-                            </View>
-                        )}
-
-                        {/* Additional Text */}
-                        {section.additionalText && (
-                            <Text style={styles.sectionText}>{section.additionalText}</Text>
-                        )}
-
-                        {/* Second Code Block */}
-                        {section.examples2 && section.examples2.length > 0 && (
-                            <View style={styles.examplesContainer}>
-                                <Text style={styles.examplesTitle}>{section.examplesTitle2}</Text>
-                                <View style={styles.codeBlock}>
-                                    {section.examples2.map((example, idx) => (
-                                        <View key={idx} style={styles.codeLine}>
-                                            <Text style={styles.lineNumber}>{idx + 1}</Text>
-                                            <SyntaxHighlightedCode code={example} />
-                                        </View>
-                                    ))}
-                                </View>
-                            </View>
-                        )}
-
-                        {/* Final Text */}
-                        {section.finalText && (
-                            <Text style={styles.sectionText}>{section.finalText}</Text>
-                        )}
+                {/* Display generated markdown content */}
+                {typeof displayContent === 'string' ? (
+                    <View style={styles.section}>
+                        <Text style={styles.sectionText}>{displayContent}</Text>
                     </View>
-                ))}
+                ) : displayContent?.content ? (
+                    <View style={styles.section}>
+                        <Text style={styles.sectionText}>{displayContent.content}</Text>
+                    </View>
+                ) : displayContent?.sections ? (
+                    // Fallback to original sections format
+                    displayContent.sections.map((section, index) => (
+                        <View key={index} style={styles.section}>
+                            <Text style={styles.sectionTitle}>{section.title}</Text>
+                            <Text style={styles.sectionText}>{section.text}</Text>
+
+                            {/* Code Examples */}
+                            {section.examples && section.examples.length > 0 && (
+                                <View style={styles.examplesContainer}>
+                                    <Text style={styles.examplesTitle}>{section.examplesTitle}</Text>
+                                    <View style={styles.codeBlock}>
+                                        {section.examples.map((example, idx) => (
+                                            <View key={idx} style={styles.codeLine}>
+                                                <Text style={styles.lineNumber}>{idx + 1}</Text>
+                                                <SyntaxHighlightedCode code={example} />
+                                            </View>
+                                        ))}
+                                    </View>
+                                </View>
+                            )}
+                        </View>
+                    ))
+                ) : (
+                    <View style={styles.section}>
+                        <Text style={styles.sectionText}>No content available</Text>
+                    </View>
+                )}
 
                 {/* Bottom Padding */}
                 <View style={{ height: 100 }} />
@@ -134,7 +192,10 @@ export default function LessonDetail({ route, navigation }) {
             <View style={styles.footer}>
                 <TouchableOpacity
                     style={styles.practiceButton}
-                    onPress={() => navigation.navigate("PracticeExercise", { lessonTitle: title })}
+                    onPress={() => navigation.navigate("PracticeExercise", {
+                        lessonTitle: displayTitle,
+                        exerciseData: displayExercises && displayExercises.length > 0 ? displayExercises : null
+                    })}
                 >
                     <Text style={styles.practiceButtonText}>Start practicing</Text>
                 </TouchableOpacity>
@@ -258,13 +319,58 @@ const styles = StyleSheet.create({
     },
     practiceButton: {
         backgroundColor: "#5B5FED",
-        paddingVertical: 16,
+        paddingVertical: 14,
         borderRadius: 12,
         alignItems: "center",
+        justifyContent: "center",
+        marginBottom: 20,
+        marginHorizontal: 20,
     },
     practiceButtonText: {
         color: "white",
         fontSize: 16,
-        fontWeight: "bold",
+        fontWeight: "600",
+    },
+    loadingContainer: {
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: "#121212",
+    },
+    loadingText: {
+        color: "white",
+        fontSize: 18,
+        fontWeight: "600",
+        marginTop: 20,
+    },
+    loadingSubtext: {
+        color: "#888",
+        fontSize: 14,
+        marginTop: 8,
+    },
+    errorContainer: {
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: "#121212",
+        padding: 20,
+    },
+    errorText: {
+        color: "#FF6B6B",
+        fontSize: 16,
+        textAlign: "center",
+        marginTop: 20,
+        marginBottom: 30,
+    },
+    retryButton: {
+        backgroundColor: "#5B5FED",
+        paddingHorizontal: 32,
+        paddingVertical: 12,
+        borderRadius: 8,
+    },
+    retryButtonText: {
+        color: "white",
+        fontSize: 16,
+        fontWeight: "600",
     },
 });

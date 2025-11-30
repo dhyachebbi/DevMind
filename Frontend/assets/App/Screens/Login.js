@@ -57,7 +57,7 @@ export default function Login({ navigation }) {
     setErrorMessage("");
     try {
       await googleLogin(token);
-      navigation.navigate("Start");
+      navigation.navigate("Tabs");
     } catch (error) {
       console.log(error);
       setErrorMessage("Échec connexion Backend. Vérifiez les logs serveur.");
@@ -76,7 +76,7 @@ export default function Login({ navigation }) {
     try {
       const response = await loginLocal(email, password);
       await login(response.token, response.uid || email);
-      navigation.navigate("Start");
+      navigation.navigate("Tabs");
     } catch (error) {
       setErrorMessage(error.error || "Identifiants incorrects.");
     } finally {

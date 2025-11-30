@@ -1,11 +1,11 @@
 from flask import Blueprint, jsonify, request
 from app.services.ai_service import ai_service
-# from app.middleware.auth import token_required # Assuming we implement a middleware later
+from app.middleware.auth import token_required
 
 tutor_bp = Blueprint('tutor', __name__)
 
 @tutor_bp.route('/recommendations', methods=['POST'])
-# @token_required
+@token_required
 def get_recommendations():
     data = request.json
     user_features = data.get('features') # Expecting a list of numerical features
