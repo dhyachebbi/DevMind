@@ -1,11 +1,17 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, g
 from app.services.db_service import db_service
 from bson import ObjectId
+from app.middleware.auth import token_required, admin_required
 
 user_bp = Blueprint('user', __name__)
 
 @user_bp.route('/<uid>', methods=['GET'])
+@token_required
 def get_user(uid):
+    # Users can only view their own profile unless they're admin
+    if g.current_user['role'] != 'admin' and g.current_user.get('uid') != uid:
+        return jsonify({'error': 'Access denied.'}), 403
+    
     users_collection = db_service.get_collection('users')
     
     # Try finding by firebase_uid first
@@ -27,7 +33,12 @@ def get_user(uid):
     return jsonify({'error': 'User not found'}), 404
 
 @user_bp.route('/<uid>', methods=['PUT'])
+@token_required
 def update_user(uid):
+    # Users can only update their own profile unless they're admin
+    if g.current_user['role'] != 'admin' and g.current_user.get('uid') != uid:
+        return jsonify({'error': 'Access denied. You can only update your own profile.'}), 403
+    
     data = request.json
     users_collection = db_service.get_collection('users')
     
@@ -35,6 +46,10 @@ def update_user(uid):
     # for now, we allow it but you might want to block 'password', 'email', etc.
     if '_id' in data:
         del data['_id']
+    
+    # Regular users cannot update role
+    if g.current_user['role'] != 'admin' and 'role' in data:
+        del data['role']
     
     # Try update by firebase_uid
     result = users_collection.update_one(
@@ -57,6 +72,7 @@ def update_user(uid):
     return jsonify({'message': 'No changes made or user not found'}), 400
 
 @user_bp.route('/<uid>', methods=['DELETE'])
+@admin_required
 def delete_user(uid):
     users_collection = db_service.get_collection('users')
     
@@ -77,7 +93,12 @@ def delete_user(uid):
 # --- Specific Profile Routes ---
 
 @user_bp.route('/<uid>/profile', methods=['GET'])
+@token_required
 def get_user_profile(uid):
+    # Users can only view their own profile unless they're admin
+    if g.current_user['role'] != 'admin' and g.current_user.get('uid') != uid:
+        return jsonify({'error': 'Access denied. You can only view your own profile.'}), 403
+    
     users_collection = db_service.get_collection('users')
     user = users_collection.find_one({'firebase_uid': uid}, {'profile': 1, '_id': 0})
     
@@ -95,7 +116,12 @@ def get_user_profile(uid):
     return jsonify({'error': 'User not found'}), 404
 
 @user_bp.route('/<uid>/profile', methods=['PUT'])
+@token_required
 def update_user_profile(uid):
+    # Users can only update their own profile unless they're admin
+    if g.current_user['role'] != 'admin' and g.current_user.get('uid') != uid:
+        return jsonify({'error': 'Access denied. You can only update your own profile.'}), 403
+    
     data = request.json
     users_collection = db_service.get_collection('users')
     

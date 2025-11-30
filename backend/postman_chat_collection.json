@@ -1,0 +1,176 @@
+{
+    "info": {
+        "name": "DevMind Chat API",
+        "_postman_id": "devmind-chat-collection",
+        "description": "Collection to test DevMind backend chat endpoints",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Login (local)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\"\n}"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/auth/login-local",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "auth",
+                        "login-local"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Create + Send Message (single-route)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"title\": \"Python Help\",\n  \"content\": \"How do I write a for loop in Python?\"\n}"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/chat/send",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "chat",
+                        "send"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Send Message (existing chat)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"chat_id\": \"<paste_chat_id>\",\n  \"content\": \"Give me a short Python example for reading a file.\"\n}"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/chat/send",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "chat",
+                        "send"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "List Chats",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "url": {
+                    "raw": "{{baseUrl}}/api/chat?limit=50&skip=0",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "chat"
+                    ],
+                    "query": [
+                        {
+                            "key": "limit",
+                            "value": "50"
+                        },
+                        {
+                            "key": "skip",
+                            "value": "0"
+                        }
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Execute Code",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"code\": \"print('Hello from Postman')\",\n  \"language\": \"python\"\n}"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/code/execute",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "code",
+                        "execute"
+                    ]
+                }
+            },
+            "response": []
+        }
+    ],
+    "event": [
+        {
+            "listen": "prerequest",
+            "script": {
+                "exec": [],
+                "type": "text/javascript"
+            }
+        }
+    ]
+}

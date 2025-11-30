@@ -28,6 +28,7 @@ def register():
         'email': email,
         'password': hashed_password,
         'username': username,
+        'role': 'user',
         'provider': 'local',
         'created_at': datetime.datetime.utcnow(),
         'profile': {

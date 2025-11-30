@@ -6,8 +6,8 @@ import Colors from "../../Colors/Colors";
 import { Ionicons, Entypo, FontAwesome, MaterialIcons } from "@expo/vector-icons";
 
 export default function WhyCoding({ navigation }) {
-  const handlePress = () => {
-    navigation.navigate("CodingBackground");
+  const handlePress = (why_coding) => {
+    navigation.navigate("CodingBackground", { why_coding });
   };
 
   return (
@@ -17,37 +17,37 @@ export default function WhyCoding({ navigation }) {
       <OptionButton
         icon={<Ionicons name="laptop-outline" size={24} color="white" />}
         label="Start a programming-related career"
-        onPress={handlePress}
+        onPress={() => handlePress('career')}
       />
 
       <OptionButton
         icon={<MaterialIcons name="show-chart" size={24} color="white" />}
         label="Get better at my current job"
-        onPress={handlePress}
+        onPress={() => handlePress('job')}
       />
 
       <OptionButton
         icon={<Entypo name="network" size={24} color="white" />}
         label="Change technology stack"
-        onPress={handlePress}
+        onPress={() => handlePress('change_stack')}
       />
 
       <OptionButton
         icon={<Ionicons name="book-outline" size={24} color="white" />}
         label="Complement my studies"
-        onPress={handlePress}
+        onPress={() => handlePress('studies')}
       />
 
       <OptionButton
         icon={<FontAwesome name="puzzle-piece" size={24} color="white" />}
         label="Just for fun"
-        onPress={handlePress}
+        onPress={() => handlePress('fun')}
       />
 
       <OptionButton
         icon={<MaterialIcons name="beach-access" size={24} color="white" />}
         label="For a different reason"
-        onPress={handlePress}
+        onPress={() => handlePress('other')}
       />
     </ScrollView>
   );
